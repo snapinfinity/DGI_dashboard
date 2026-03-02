@@ -1,0 +1,302 @@
+# Cursor Rules for Flutter Projects
+
+## Widget-by-Widget Organization Rule
+
+**CRITICAL**: Always organize UI code using the widget-by-widget pattern. NEVER create large files with inline widgets. Write optimized, maintainable UI code by extracting widgets into separate files.
+
+### Rule:
+
+- **NEVER** create pages with inline `_build*()` methods that contain complex widget trees
+- **NEVER** write UI code directly in screen files (Text, Icon, IconButton, ElevatedButton, etc.)
+- **ALWAYS** extract widgets into separate files in the `widgets` folder within the feature directory
+- **ALWAYS** keep main page files focused on state management and composition
+- **ALWAYS** create reusable, single-responsibility widgets
+- **ALWAYS** store widgets in appropriate folders (feature-specific in `widgets/`, shared in `lib/src/widgets/` or `lib/widgets/`)
+
+### Requirements:
+
+1. **Main Page Files**: Should only contain:
+   - State management (controllers, state variables)
+   - Business logic methods
+   - Widget composition (using extracted widgets)
+   - Navigation and event handlers
+
+2. **Widget Files**: Each widget should be in its own file:
+   - One widget per file (unless closely related)
+   - Located in `widgets` folder within the feature directory (e.g., `lib/src/screens/products/widgets/` or `lib/screens/products/widgets/`)
+   - Named descriptively: `feature_name_widget_name_widget.dart` (e.g., `products_stats_row_widget.dart`)
+   - Should be reusable and testable
+   - Use global widgets from `lib/src/widgets/` or `lib/widgets/` when possible (AppTextWidget, AppButton, etc.)
+   - If widget is used in 2+ screens, move it to `lib/src/widgets/` or `lib/widgets/` with `app_` prefix
+
+3. **File Size Limits**:
+   - Main page files: Should be under 200 lines
+   - Widget files: Should be under 150 lines
+   - If a file exceeds these limits, extract more widgets
+
+### Example - BAD (Inline Widgets):
+
+```dart
+class MyPage extends StatefulWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Column(
+        children: [
+          _buildHeader(), // ❌ Inline widget
+          _buildContent(), // ❌ Inline widget
+          _buildFooter(), // ❌ Inline widget
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildHeader() { // ❌ Should be separate file
+    return Card(...); // Complex widget tree
+  }
+}
+```
+
+### Example - GOOD (Extracted Widgets):
+
+```dart
+// main_page.dart (under 200 lines)
+class MyPage extends StatefulWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Column(
+        children: [
+          MyPageHeaderWidget(), // ✅ Extracted widget
+          MyPageContentWidget(), // ✅ Extracted widget
+          MyPageFooterWidget(), // ✅ Extracted widget
+        ],
+      ),
+    );
+  }
+}
+
+// widgets/my_page_header_widget.dart
+class MyPageHeaderWidget extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Card(...); // ✅ Single responsibility
+  }
+}
+```
+
+### When to Extract:
+
+- Any widget tree with more than 20 lines
+- Any repeated UI pattern
+- Any complex layout (Card with multiple children, forms, lists)
+- Any section that could be reused elsewhere
+
+### Widget Organization Structure:
+
+```
+lib/src/screens/ (or lib/screens/)
+  └── products/
+      ├── products_list_screen.dart (main page - state & composition only)
+      └── widgets/
+          ├── products_stats_row_widget.dart
+          ├── products_empty_state_widget.dart
+          ├── products_card_widget.dart
+          └── ...
+
+lib/src/widgets/ (or lib/widgets/) - shared across multiple screens
+  ├── app_text_widget.dart
+  ├── app_button_widget.dart
+  ├── app_icon_button_widget.dart
+  └── ...
+```
+
+### Benefits:
+
+- Better code organization and maintainability
+- Easier testing and debugging
+- Improved reusability
+- Better performance (widget rebuild optimization)
+- Easier code reviews
+- Optimized UI code structure
+- Clear separation of concerns
+
+## Authentication Check Rule
+
+**IMPORTANT**: Always use `AuthUtils.validateAndGetUser()` instead of directly calling storage services to get current user in providers.
+
+### Rule:
+
+- **NEVER** write this pattern in providers:
+  ```dart
+  final user = StorageService.getCurrentUser();
+  if (user == null || user.companyId == null) {
+    throw Exception('User not logged in');
+    // or return;
+  }
+  ```
+
+- **ALWAYS** use this pattern instead (if AuthUtils exists):
+  ```dart
+  final user = await AuthUtils.validateAndGetUser();
+  if (user == null) {
+    return; // User was signed out by AuthUtils
+  }
+  ```
+
+### Why:
+
+- `AuthUtils.validateAndGetUser()` automatically:
+  1. Validates user exists and has required fields
+  2. Signs out invalid users (clears auth and storage data)
+  3. Returns `null` if user is invalid
+  4. The app's `AuthWrapper` will automatically navigate to login screen when auth state changes
+
+### When to use:
+
+- In ALL provider methods that need user authentication
+- Before accessing user-dependent operations
+- In async methods (since it's async)
+
+### Example:
+
+```dart
+Future<void> loadData() async {
+  try {
+    final user = await AuthUtils.validateAndGetUser();
+    if (user == null) {
+      return; // User was signed out by AuthUtils
+    }
+    
+    // Continue with user operations
+    final data = await service.getData(userId: user.id);
+    // ...
+  } catch (e) {
+    // Handle errors
+  }
+}
+```
+
+## File Pattern Rules
+
+### Screen Files Pattern: `lib/**/screens/**/*.dart`
+
+**MANDATORY Rules:**
+- Each screen MUST have a `widgets/` subfolder for ALL its child widgets
+- Write optimized UI code by extracting widgets into separate files
+- **FORBIDDEN**: NO `_build*` methods in screen files (e.g., `_buildHeader`, `_buildCard`, `_buildEmptyState`)
+- **FORBIDDEN**: NO direct `Text()`, `Icon()`, `IconButton()`, `ElevatedButton()` in screen files
+- **FORBIDDEN**: NO complex widget trees (20+ lines) directly in screen files
+- **REQUIRED**: Extract ALL UI components into separate widget files in `widgets/` subfolder
+- **REQUIRED**: Store widgets in appropriate folders - feature-specific in `widgets/`, shared in `lib/src/widgets/` or `lib/widgets/`
+- **REQUIRED**: Use global widgets from `lib/src/widgets/` or `lib/widgets/` for common UI elements (AppTextWidget, AppButton, etc.)
+- **REQUIRED**: One widget per file (unless closely related widgets)
+- Screen files should ONLY contain: `build()`, `initState()`, navigation logic, and state management
+- If a widget is used in 2+ screens, move it to `lib/src/widgets/` or `lib/widgets/` with `app_` prefix
+- File size limits: Main pages under 200 lines, widgets under 150 lines
+- Example: Instead of `_buildStatsRow()` method, create `products_stats_row_widget.dart` in `widgets/` folder
+
+### Global Widget Files Pattern: `lib/**/widgets/*.dart` or `lib/src/widgets/*.dart`
+
+**Rules:**
+- Use this folder for reusable widgets shared across multiple screens
+- Widgets here should be independent, stateless, and theme-aware
+- **ALWAYS** use `app_` prefix for global widgets (e.g., `app_button_widget.dart`, `app_text_widget.dart`)
+- Before creating a new widget, check if similar widget exists
+- Global widgets should accept parameters for customization
+- Examples: `app_button_widget.dart`, `app_text_widget.dart`, `app_card_widget.dart`, `app_icon_button_widget.dart`
+
+### Feature-Specific Widget Files Pattern: `lib/**/screens/**/widgets/*.dart`
+
+**Rules:**
+- Use `feature_` prefix (e.g., `products_stats_card_widget.dart`, `profile_header_widget.dart`)
+- Each widget should be a `StatelessWidget` or `StatefulWidget` in its own file
+- Import and use global widgets from `lib/src/widgets/` or `lib/widgets/` when possible
+- Keep widgets focused - one responsibility per widget
+- Example: `products_empty_state_widget.dart`, `products_stats_row_widget.dart`, `products_stat_card_widget.dart`
+
+## General Flutter Best Practices
+
+1. **State Management**: Use appropriate state management (Provider, Riverpod, Bloc, etc.) consistently
+2. **Error Handling**: Always handle errors gracefully with try-catch blocks
+3. **Async Operations**: Use `async/await` properly, avoid nested callbacks
+4. **Code Formatting**: Follow Dart style guide and use `dart format`
+5. **Naming Conventions**: Use descriptive names, follow Dart naming conventions
+6. **Comments**: Add comments for complex business logic, not obvious code
+7. **Testing**: Write unit and widget tests for business logic and widgets
+8. **Performance**: Avoid unnecessary rebuilds, use `const` constructors where possible
+9. **Accessibility**: Consider accessibility when building UI components
+10. **Internationalization**: Use localization for user-facing strings
+
+## Additional Rules
+
+### Provider Pattern Rules
+
+- Always dispose controllers in `dispose()` method
+- Use `ChangeNotifier` for simple state management
+- Use `notifyListeners()` after state changes
+- Avoid business logic in widgets - move to providers/controllers
+
+### Service Layer Rules
+
+- Create separate service files for API calls, database operations, etc.
+- Keep services stateless and focused on single responsibility
+- Use dependency injection where possible
+- Handle errors at service layer and return appropriate results
+
+### Model Rules
+
+- Create immutable models with `copyWith` methods
+- Use `freezed` or similar packages for complex models
+- Add `fromJson` and `toJson` methods for API models
+- Keep models simple and focused
+
+### Navigation Rules
+
+- Use named routes with constants
+- Handle navigation errors gracefully
+- Pass minimal data through navigation, fetch details on new screen
+- Use appropriate transition animations
+
+### Theme Rules
+
+- Define all colors, text styles, and spacing in theme
+- Never hardcode colors or dimensions in widgets
+- Use theme extensions for custom properties
+- Keep theme consistent across the app
+
+### Asset Management Rules
+
+- Organize assets in appropriate folders (images, icons, fonts)
+- Use SVG for scalable icons when possible
+- Optimize images before adding to project
+- Define asset paths as constants
+
+### Dependency Management Rules
+
+- Keep dependencies up to date
+- Use specific version numbers, avoid `any`
+- Document why external packages are used
+- Prefer well-maintained packages with good documentation
+
+### Git Commit Rules
+
+- Write clear, descriptive commit messages
+- Use conventional commits format (feat:, fix:, refactor:, etc.)
+- Commit frequently with logical changes
+- Don't commit generated files or sensitive data
+
+### Code Review Checklist
+
+Before submitting code for review, ensure:
+- [ ] All widgets are extracted to separate files (no inline `_build*` methods)
+- [ ] File size limits are respected (pages < 200 lines, widgets < 150 lines)
+- [ ] Authentication check uses `AuthUtils.validateAndGetUser()` where applicable
+- [ ] Error handling is implemented
+- [ ] Code is formatted with `dart format`
+- [ ] No hardcoded strings or values
+- [ ] Theme is used consistently
+- [ ] Imports are organized
+- [ ] No unused imports or variables
+- [ ] Tests are written for business logic
+- [ ] Documentation is added for complex logic

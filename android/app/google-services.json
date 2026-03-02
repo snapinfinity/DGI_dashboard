@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "90089629822",
+    "project_id": "dginteriors-a4435",
+    "storage_bucket": "dginteriors-a4435.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:90089629822:android:cc6a4f1723799a00dd502f",
+        "android_client_info": {
+          "package_name": "com.example.dgi_dashboard"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDoN2gZw0ISNdtXTuN95SVTx2zVfWDHyGw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:90089629822:android:9b8700b4bc9c149ddd502f",
+        "android_client_info": {
+          "package_name": "com.snapinfinity.dgidashboard"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDoN2gZw0ISNdtXTuN95SVTx2zVfWDHyGw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

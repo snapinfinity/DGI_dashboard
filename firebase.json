@@ -1,0 +1,37 @@
+{
+    "flutter": {
+        "platforms": {
+            "android": {
+                "default": {
+                    "projectId": "dginteriors-a4435",
+                    "appId": "1:90089629822:android:9b8700b4bc9c149ddd502f",
+                    "fileOutput": "android/app/google-services.json"
+                }
+            },
+            "dart": {
+                "lib/firebase_options.dart": {
+                    "projectId": "dginteriors-a4435",
+                    "configurations": {
+                        "android": "1:90089629822:android:9b8700b4bc9c149ddd502f",
+                        "ios": "1:90089629822:ios:90a655616e0a31acdd502f",
+                        "web": "1:90089629822:web:2930b8a9d9153a2cdd502f"
+                    }
+                }
+            }
+        }
+    },
+    "hosting": {
+        "public": "build/web",
+        "ignore": [
+            "firebase.json",
+            "**/.*",
+            "**/node_modules/**"
+        ],
+        "rewrites": [
+            {
+                "source": "**",
+                "destination": "/index.html"
+            }
+        ]
+    }
+}
