@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:dgi_dashboard/models/category_model.dart';
@@ -41,34 +41,70 @@ class CategoryService {
     return docRef.id;
   }
 
-  /// Delete a category
-  Future<void> deleteCategory(String id) async {
-    final category = await _firestore.collection(_collection).doc(id).get();
-    if (category.exists) {
-      final iconUrl = category.data()?['iconUrl'] as String?;
-      if (iconUrl != null &&
-          (iconUrl.contains('firebasestorage.googleapis.com') ||
-              iconUrl.contains('.firebasestorage.app'))) {
-        try {
-          await _storage.refFromURL(iconUrl).delete();
-        } catch (_) {}
-      }
-    }
-    await _firestore.collection(_collection).doc(id).delete();
+  /// Uploads a category cover photo and returns its download URL.
+  /// Takes bytes so it works on web as well as desktop and mobile.
+  Future<String> uploadImage(Uint8List bytes, String categoryName) async {
+    final fileName =
+        '${DateTime.now().millisecondsSinceEpoch}_${CategoryModel.slugify(categoryName)}.jpg';
+    final ref = _storage.ref().child('categories/images/$fileName');
+    final snapshot = await ref.putData(
+      bytes,
+      SettableMetadata(contentType: 'image/jpeg'),
+    );
+    return snapshot.ref.getDownloadURL();
   }
 
-  /// Upload category icon
-  Future<String> uploadCategoryIcon(File file, String categoryName) async {
-    final fileName =
-        '${DateTime.now().millisecondsSinceEpoch}_${categoryName.replaceAll(' ', '_')}_icon.png';
-    final ref = _storage.ref().child('categories/icons/$fileName');
+  /// Saves an edited category. Projects store their category by name, so a
+  /// rename moves every project of the old name to the new one in the same
+  /// batch: the website never sees a half-renamed category.
+  Future<void> updateCategory(
+    CategoryModel original,
+    CategoryModel updated,
+  ) async {
+    final batch = _firestore.batch();
+    batch.update(_firestore.collection(_collection).doc(original.id), {
+      'name': updated.name,
+      'slug': CategoryModel.slugify(updated.name),
+      'iconId': updated.iconId,
+      'iconSvg': updated.iconSvg,
+      'iconUrl': updated.hasLibraryIcon ? '' : updated.iconUrl,
+      'imageUrl': updated.imageUrl,
+    });
 
-    final uploadTask = ref.putFile(
-      file,
-      SettableMetadata(contentType: 'image/png'),
-    );
+    if (updated.name != original.name) {
+      final projects = await _firestore
+          .collection('projects')
+          .where('category', isEqualTo: original.name)
+          .get();
+      for (final doc in projects.docs) {
+        batch.update(doc.reference, {'category': updated.name});
+      }
+    }
+    await batch.commit();
 
-    final snapshot = await uploadTask;
-    return await snapshot.ref.getDownloadURL();
+    // Old files are removed only after the new data is saved.
+    if (original.imageUrl != updated.imageUrl) {
+      await _deleteStoredFile(original.imageUrl);
+    }
+    if (updated.hasLibraryIcon) await _deleteStoredFile(original.iconUrl);
+  }
+
+  /// Delete a category
+  Future<void> deleteCategory(CategoryModel category) async {
+    await _firestore.collection(_collection).doc(category.id).delete();
+    await _deleteStoredFile(category.iconUrl);
+    await _deleteStoredFile(category.imageUrl);
+  }
+
+  Future<void> _deleteStoredFile(String? url) async {
+    if (url != null &&
+        (url.contains('firebasestorage.googleapis.com') ||
+            url.contains('.firebasestorage.app'))) {
+      try {
+        await _storage.refFromURL(url).delete();
+      } catch (e) {
+        debugPrint('Could not delete $url: $e');
+      }
+    }
   }
 }

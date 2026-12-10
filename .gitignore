@@ -89,3 +89,6 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 # Obfuscation related
+
+# Gradle output from building the Android app
+/android/build/

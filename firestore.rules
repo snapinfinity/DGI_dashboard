@@ -1,0 +1,69 @@
+rules_version = '2';
+
+// The website reads published content and can create enquiries and newsletter
+// sign-ups. Everything else needs the dashboard's admin account. Email sign-up
+// is open in Firebase Auth, so "signed in" alone is not trusted.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'admin@dgi.com';
+    }
+
+    function text(field, max) {
+      return request.resource.data.get(field, '') is string
+        && request.resource.data.get(field, '').size() <= max;
+    }
+
+    match /projects/{id} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /clientele/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /services/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /works/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Contact form
+    match /enquiry/{id} {
+      allow create: if request.resource.data.keys().hasOnly(
+          ['fullName', 'email', 'phone', 'subject', 'message', 'status', 'createdAt'])
+        && text('fullName', 200) && text('email', 320) && text('phone', 50)
+        && text('subject', 300) && text('message', 5000)
+        && request.resource.data.status == 'new';
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Newsletter form; the document id is the lower-cased email, and a
+    // create on an existing id is an update, which is refused.
+    match /newsletter_subscribers/{email} {
+      allow create: if request.resource.data.keys().hasOnly(
+          ['fullName', 'jobTitle', 'company', 'industry', 'country', 'email',
+           'subscribedAt', 'status', 'createdAt'])
+        && email == request.resource.data.email.lower()
+        && text('fullName', 200) && text('jobTitle', 200) && text('company', 200)
+        && text('industry', 100) && text('country', 100) && text('email', 320)
+        && request.resource.data.status == 'active';
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

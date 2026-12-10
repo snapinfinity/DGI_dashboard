@@ -27,10 +27,15 @@ void main() async {
     // Initialize Hive
     await UserStorageService.init();
 
-    // Initialize Firebase
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    // Initialize Firebase. On Android the native side may already have created
+    // the default app from google-services.json; reuse it instead of failing.
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    } on FirebaseException catch (e) {
+      if (e.code != 'duplicate-app') rethrow;
+    }
 
     // Enable Firebase App Check
     // On Web, this requires a ReCaptcha site key.
