@@ -8,8 +8,16 @@ class IconLibraryService {
 
   final Map<String, String> _svgCache = {};
 
-  /// Returns icon ids such as `ph:armchair`. Multi-colour icon sets are
-  /// excluded so every icon can be tinted to match the website.
+  /// Outline-only icon sets, so every category icon shares one line style.
+  static const String _outlineSets = 'ph,tabler,lucide';
+
+  /// Solid variants inside those sets (e.g. `ph:house-fill`).
+  static final RegExp _solidVariant = RegExp(
+    r'-(fill|filled|solid|duotone|bold)$',
+  );
+
+  /// Returns outline icon ids such as `ph:armchair`, tintable to match the
+  /// website.
   Future<List<String>> search(String query, {int limit = 96}) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return [];
@@ -19,6 +27,7 @@ class IconLibraryService {
         'query': trimmed,
         'limit': '$limit',
         'palette': 'false',
+        'prefixes': _outlineSets,
       },
     );
     final response = await http.get(uri);
@@ -26,7 +35,10 @@ class IconLibraryService {
       throw Exception('Icon search failed (${response.statusCode})');
     }
     final body = jsonDecode(response.body) as Map<String, dynamic>;
-    return (body['icons'] as List<dynamic>? ?? []).cast<String>();
+    return (body['icons'] as List<dynamic>? ?? [])
+        .cast<String>()
+        .where((id) => !_solidVariant.hasMatch(id))
+        .toList();
   }
 
   /// URL of an icon's SVG, used for previews in the picker.

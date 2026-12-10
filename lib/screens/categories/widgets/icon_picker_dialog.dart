@@ -165,7 +165,7 @@ class _IconPickerDialogState extends State<_IconPickerDialog> {
                 onSubmitted: _search,
                 style: const TextStyle(color: AppTheme.white),
                 decoration: InputDecoration(
-                  hintText: 'Search 200,000+ icons, e.g. sofa, kitchen, office',
+                  hintText: 'Search outline icons, e.g. sofa, kitchen, office',
                   hintStyle: TextStyle(
                     color: AppTheme.white.withOpacity(0.3),
                     fontSize: 13,
@@ -217,7 +217,7 @@ class _IconPickerDialogState extends State<_IconPickerDialog> {
               Expanded(child: _buildResults()),
               const SizedBox(height: 8),
               Text(
-                'Icons from Iconify (iconify.design), open-source icon sets.',
+                'Outline icons from Phosphor, Tabler and Lucide via Iconify.',
                 style: TextStyle(
                   color: AppTheme.white.withOpacity(0.35),
                   fontSize: 11,
