@@ -81,6 +81,13 @@ class DashboardDrawerWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 DrawerMenuItemWidget(
+                  icon: Icons.movie_outlined,
+                  title: 'Hero video',
+                  isSelected: selectedMenu == 'Hero video',
+                  onTap: () => _handleMenuTap(context, 'Hero video'),
+                ),
+                const SizedBox(height: 4),
+                DrawerMenuItemWidget(
                   icon: Icons.mail_outline,
                   title: 'Newsletter',
                   isSelected: selectedMenu == 'Newsletter',

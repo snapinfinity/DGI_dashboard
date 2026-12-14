@@ -69,6 +69,13 @@ class DashboardSidebarWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 SidebarMenuItemWidget(
+                  icon: Icons.movie_outlined,
+                  title: 'Hero video',
+                  isSelected: selectedMenu == 'Hero video',
+                  onTap: () => onMenuSelected('Hero video'),
+                ),
+                const SizedBox(height: 4),
+                SidebarMenuItemWidget(
                   icon: Icons.mail_outline,
                   title: 'Newsletter',
                   isSelected: selectedMenu == 'Newsletter',

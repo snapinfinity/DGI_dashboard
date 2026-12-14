@@ -6,6 +6,7 @@ import 'package:dgi_dashboard/screens/newsletter/newsletter_screen.dart';
 
 import 'package:dgi_dashboard/screens/categories/categories_screen.dart';
 import 'package:dgi_dashboard/screens/services/services_screen.dart';
+import 'package:dgi_dashboard/screens/hero_videos/hero_videos_screen.dart';
 
 class DashboardContentWidget extends StatelessWidget {
   final String selectedMenu;
@@ -25,6 +26,8 @@ class DashboardContentWidget extends StatelessWidget {
         return const CategoriesScreen(key: ValueKey('categories-screen'));
       case 'Services':
         return const ServicesScreen(key: ValueKey('services-screen'));
+      case 'Hero video':
+        return const HeroVideosScreen(key: ValueKey('hero-videos-screen'));
       case 'Newsletter':
         return const NewsletterScreen(key: ValueKey('newsletter-screen'));
       default:

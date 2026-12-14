@@ -34,6 +34,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /hero_videos/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /works/{id} {
       allow read: if true;
       allow write: if isAdmin();
