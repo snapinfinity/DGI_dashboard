@@ -38,16 +38,24 @@ class HeroVideo {
 /// streams it, so it starts playing before it has fully downloaded. (The old
 /// split clips are kept in the same collection, unused while this exists.)
 class HeroVideoService {
-  final _doc = FirebaseFirestore.instance.collection('hero_videos').doc('single');
+  final _doc = FirebaseFirestore.instance
+      .collection('hero_videos')
+      .doc('single');
   final _storage = FirebaseStorage.instance;
 
-  Stream<HeroVideo?> getVideo() => _doc
-      .snapshots()
-      .map((d) => d.exists && (d.data()?['url'] ?? '') != '' ? HeroVideo.fromFirestore(d) : null);
+  Stream<HeroVideo?> getVideo() => _doc.snapshots().map(
+    (d) => d.exists && (d.data()?['url'] ?? '') != ''
+        ? HeroVideo.fromFirestore(d)
+        : null,
+  );
 
   /// Uploads a new hero video in place of the current one, then deletes the
   /// old files.
-  Future<void> replaceVideo(Uint8List bytes, String fileName, HeroVideo? old) async {
+  Future<void> replaceVideo(
+    Uint8List bytes,
+    String fileName,
+    HeroVideo? old,
+  ) async {
     final ext = fileName.split('.').last.toLowerCase();
     final type = switch (ext) {
       'webm' => 'video/webm',
@@ -67,8 +75,18 @@ class HeroVideoService {
       'thumbUrl': '',
       'updatedAt': FieldValue.serverTimestamp(),
     });
-    if (old == null) return;
-    for (final url in [old.url, old.mobileUrl, old.thumbUrl]) {
+    if (old != null) await _deleteFiles(old);
+  }
+
+  /// Removes the uploaded video, so the website goes back to the clips it
+  /// ships with, and deletes its files.
+  Future<void> removeVideo(HeroVideo current) async {
+    await _doc.delete();
+    await _deleteFiles(current);
+  }
+
+  Future<void> _deleteFiles(HeroVideo video) async {
+    for (final url in [video.url, video.mobileUrl, video.thumbUrl]) {
       if (url.isEmpty) continue;
       try {
         await _storage.refFromURL(url).delete();

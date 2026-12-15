@@ -39,6 +39,44 @@ class _HeroVideosScreenState extends State<HeroVideosScreen> {
     }
   }
 
+  Future<void> _remove(HeroVideo current) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A1A),
+        title: const Text(
+          'Remove the video?',
+          style: TextStyle(color: AppTheme.white),
+        ),
+        content: Text(
+          'The home page goes back to the clips the website ships with. '
+          'The uploaded video is deleted and cannot be brought back.',
+          style: TextStyle(color: AppTheme.white.withOpacity(0.7)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Remove', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    setState(() => _uploading = true);
+    try {
+      await _service.removeVideo(current);
+      _toast('Video removed. The website plays its own clips again.');
+    } catch (e) {
+      _toast('Could not remove it: $e');
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final side = MediaQuery.of(context).size.width > 800 ? 72.0 : 24.0;
@@ -63,48 +101,105 @@ class _HeroVideosScreenState extends State<HeroVideosScreen> {
                     children: [
                       const Text(
                         'Hero video',
-                        style: TextStyle(color: AppTheme.white, fontSize: 18, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: AppTheme.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Plays on a loop behind the home page, starting while it downloads.',
-                        style: TextStyle(color: AppTheme.white.withOpacity(0.6), fontSize: 13),
+                        style: TextStyle(
+                          color: AppTheme.white.withOpacity(0.6),
+                          fontSize: 13,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Recommended: MP4 (H.264) · 1920 × 1080 landscape (16:9) · up to about 90 seconds · under 40 MB · no sound needed (plays muted)',
-                        style: TextStyle(color: AppTheme.white.withOpacity(0.45), fontSize: 12),
+                        style: TextStyle(
+                          color: AppTheme.white.withOpacity(0.45),
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
-                  ElevatedButton.icon(
-                    onPressed: _uploading || snap.connectionState == ConnectionState.waiting
-                        ? null
-                        : () => _upload(video),
-                    icon: _uploading
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.white),
-                          )
-                        : const Icon(Icons.upload, color: AppTheme.white, size: 18),
-                    label: Text(
-                      _uploading ? 'Uploading…' : (video == null ? 'Upload video' : 'Replace video'),
-                      style: const TextStyle(color: AppTheme.white, fontWeight: FontWeight.bold),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primaryBurgundy,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (video != null)
+                        TextButton.icon(
+                          onPressed: _uploading ? null : () => _remove(video),
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: Colors.red,
+                            size: 18,
+                          ),
+                          label: const Text(
+                            'Remove',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ),
+                      if (video != null) const SizedBox(width: 8),
+                      ElevatedButton.icon(
+                        onPressed:
+                            _uploading ||
+                                snap.connectionState == ConnectionState.waiting
+                            ? null
+                            : () => _upload(video),
+                        icon: _uploading
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppTheme.white,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.upload,
+                                color: AppTheme.white,
+                                size: 18,
+                              ),
+                        label: Text(
+                          _uploading
+                              ? 'Uploading…'
+                              : (video == null
+                                    ? 'Upload video'
+                                    : 'Replace video'),
+                          style: const TextStyle(
+                            color: AppTheme.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.primaryBurgundy,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 14,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
               const SizedBox(height: 24),
               if (snap.hasError)
-                Text('Could not load the video: ${snap.error}', style: const TextStyle(color: Colors.red))
+                Text(
+                  'Could not load the video: ${snap.error}',
+                  style: const TextStyle(color: Colors.red),
+                )
               else if (snap.connectionState == ConnectionState.waiting)
-                const Center(child: CircularProgressIndicator(color: AppTheme.primaryBurgundy))
+                const Center(
+                  child: CircularProgressIndicator(
+                    color: AppTheme.primaryBurgundy,
+                  ),
+                )
               else if (video == null)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 48),
@@ -120,7 +215,10 @@ class _HeroVideosScreenState extends State<HeroVideosScreen> {
                   constraints: const BoxConstraints(maxWidth: 720),
                   child: _VideoCard(
                     video: video,
-                    onPlay: () => showDialog(context: context, builder: (_) => _VideoDialog(video: video)),
+                    onPlay: () => showDialog(
+                      context: context,
+                      builder: (_) => _VideoDialog(video: video),
+                    ),
                   ),
                 ),
             ],
@@ -159,7 +257,11 @@ class _VideoCard extends StatelessWidget {
                       : _FirstFrame(key: ValueKey(video.url), url: video.url),
                   Container(color: Colors.black26),
                   const Center(
-                    child: Icon(Icons.play_circle_fill, color: Colors.white, size: 56),
+                    child: Icon(
+                      Icons.play_circle_fill,
+                      color: Colors.white,
+                      size: 56,
+                    ),
                   ),
                 ],
               ),
@@ -196,9 +298,12 @@ class _FirstFrameState extends State<_FirstFrame> {
   @override
   void initState() {
     super.initState();
-    _controller.initialize().then((_) {
-      if (mounted) setState(() {});
-    }).catchError((_) {});
+    _controller
+        .initialize()
+        .then((_) {
+          if (mounted) setState(() {});
+        })
+        .catchError((_) {});
   }
 
   @override
@@ -301,15 +406,19 @@ class _VideoDialogState extends State<_VideoDialog> {
                     ),
                   )
                 : ready
-                    ? GestureDetector(
-                        onTap: () => setState(() => _controller.value.isPlaying
-                            ? _controller.pause()
-                            : _controller.play()),
-                        child: VideoPlayer(_controller),
-                      )
-                    : const Center(
-                        child: CircularProgressIndicator(color: AppTheme.primaryBurgundy),
-                      ),
+                ? GestureDetector(
+                    onTap: () => setState(
+                      () => _controller.value.isPlaying
+                          ? _controller.pause()
+                          : _controller.play(),
+                    ),
+                    child: VideoPlayer(_controller),
+                  )
+                : const Center(
+                    child: CircularProgressIndicator(
+                      color: AppTheme.primaryBurgundy,
+                    ),
+                  ),
           ),
           if (ready) VideoProgressIndicator(_controller, allowScrubbing: true),
         ],
