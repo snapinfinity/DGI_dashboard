@@ -263,9 +263,7 @@ class _VideoCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  video.thumbUrl.isNotEmpty
-                      ? Image.network(video.thumbUrl, fit: BoxFit.cover)
-                      : _FirstFrame(key: ValueKey(video.url), url: video.url),
+                  _FirstFrame(key: ValueKey(video.url), url: video.url),
                   Container(color: Colors.black26),
                   const Center(
                     child: Icon(

@@ -9,7 +9,6 @@ class HeroVideo {
   final String name;
   final String url;
   final String mobileUrl;
-  final String thumbUrl; // opening frame image; may be empty
   final int order;
 
   HeroVideo({
@@ -17,7 +16,6 @@ class HeroVideo {
     required this.name,
     required this.url,
     required this.mobileUrl,
-    required this.thumbUrl,
     required this.order,
   });
 
@@ -28,7 +26,6 @@ class HeroVideo {
       name: d['name'] ?? '',
       url: d['url'] ?? '',
       mobileUrl: d['mobileUrl'] ?? '',
-      thumbUrl: d['thumbUrl'] ?? '',
       order: (d['order'] as num?)?.toInt() ?? 0,
     );
   }
@@ -72,7 +69,6 @@ class HeroVideoService {
       'name': fileName,
       'url': await snap.ref.getDownloadURL(),
       'mobileUrl': '',
-      'thumbUrl': '',
       'updatedAt': FieldValue.serverTimestamp(),
     });
     if (old != null) await _deleteFiles(old);
@@ -86,7 +82,7 @@ class HeroVideoService {
   }
 
   Future<void> _deleteFiles(HeroVideo video) async {
-    for (final url in [video.url, video.mobileUrl, video.thumbUrl]) {
+    for (final url in [video.url, video.mobileUrl]) {
       if (url.isEmpty) continue;
       try {
         await _storage.refFromURL(url).delete();
