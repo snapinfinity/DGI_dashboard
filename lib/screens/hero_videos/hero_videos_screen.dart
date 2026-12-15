@@ -117,7 +117,18 @@ class _HeroVideosScreenState extends State<HeroVideosScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Recommended: MP4 (H.264) · 1920 × 1080 landscape (16:9) · up to about 90 seconds · under 40 MB · no sound needed (plays muted)',
+                        'Keep the file under 10 MB. Above that, the website has to '
+                        'fetch it afresh for every visitor and the home page is slow '
+                        'to appear; under it, the video is served instantly. '
+                        'About 30 seconds at 1080p, or 80 seconds at 720p, fits.',
+                        style: TextStyle(
+                          color: AppTheme.white.withOpacity(0.45),
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Recommended: MP4 (H.264) · 1280 × 720 or 1920 × 1080 landscape (16:9) · no sound needed (plays muted)',
                         style: TextStyle(
                           color: AppTheme.white.withOpacity(0.45),
                           fontSize: 12,
