@@ -109,7 +109,7 @@ class _HeroVideosScreenState extends State<HeroVideosScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Plays on a loop behind the home page, starting while it downloads.',
+                        'Plays on a loop behind the home page.',
                         style: TextStyle(
                           color: AppTheme.white.withOpacity(0.6),
                           fontSize: 13,
@@ -117,10 +117,7 @@ class _HeroVideosScreenState extends State<HeroVideosScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Keep the file under 10 MB. Above that, the website has to '
-                        'fetch it afresh for every visitor and the home page is slow '
-                        'to appear; under it, the video is served instantly. '
-                        'About 30 seconds at 1080p, or 80 seconds at 720p, fits.',
+                        'Keep the file under 10 MB — up to 40 seconds at 1080p.',
                         style: TextStyle(
                           color: AppTheme.white.withOpacity(0.45),
                           fontSize: 12,
@@ -128,7 +125,7 @@ class _HeroVideosScreenState extends State<HeroVideosScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Recommended: MP4 (H.264) · 1280 × 720 or 1920 × 1080 landscape (16:9) · no sound needed (plays muted)',
+                        'Recommended: MP4 (H.264) · 1920 × 1080 landscape (16:9) · no sound needed (plays muted)',
                         style: TextStyle(
                           color: AppTheme.white.withOpacity(0.45),
                           fontSize: 12,
