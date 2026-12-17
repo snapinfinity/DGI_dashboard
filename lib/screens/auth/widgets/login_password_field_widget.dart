@@ -3,10 +3,12 @@ import 'package:dgi_dashboard/core/theme/app_theme.dart';
 
 class LoginPasswordFieldWidget extends StatefulWidget {
   final TextEditingController controller;
+  final VoidCallback onSubmit;
 
   const LoginPasswordFieldWidget({
     super.key,
     required this.controller,
+    required this.onSubmit,
   });
 
   @override
@@ -35,6 +37,8 @@ class _LoginPasswordFieldWidgetState extends State<LoginPasswordFieldWidget> {
         TextFormField(
           controller: widget.controller,
           obscureText: _obscureText,
+          textInputAction: TextInputAction.done,
+          onFieldSubmitted: (_) => widget.onSubmit(),
           style: const TextStyle(
             color: AppTheme.white,
             fontSize: 15,

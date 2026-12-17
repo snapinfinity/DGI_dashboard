@@ -27,6 +27,7 @@ class LoginEmailFieldWidget extends StatelessWidget {
         TextFormField(
           controller: controller,
           keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
           style: const TextStyle(
             color: AppTheme.white,
             fontSize: 15,

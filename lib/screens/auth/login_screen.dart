@@ -25,6 +25,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleSignIn() async {
+    // The button is disabled while loading; the Enter key is not.
+    if (_isLoading) return;
     if (_formKey.currentState?.validate() ?? false) {
       setState(() => _isLoading = true);
 

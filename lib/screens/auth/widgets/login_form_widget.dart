@@ -28,7 +28,10 @@ class LoginFormWidget extends StatelessWidget {
         children: [
           LoginEmailFieldWidget(controller: emailController),
           const SizedBox(height: 20),
-          LoginPasswordFieldWidget(controller: passwordController),
+          LoginPasswordFieldWidget(
+            controller: passwordController,
+            onSubmit: onSignIn,
+          ),
           const SizedBox(height: 24),
           LoginButtonWidget(isLoading: isLoading, onPressed: onSignIn),
         ],
