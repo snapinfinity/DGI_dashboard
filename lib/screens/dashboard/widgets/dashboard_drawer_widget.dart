@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:dgi_dashboard/screens/dashboard/widgets/download_app_item.dart';
 import 'package:dgi_dashboard/core/theme/app_theme.dart';
 import 'package:dgi_dashboard/screens/dashboard/widgets/drawer_header_widget.dart';
 import 'package:dgi_dashboard/screens/dashboard/widgets/drawer_menu_item_widget.dart';
@@ -88,11 +90,30 @@ class DashboardDrawerWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 DrawerMenuItemWidget(
+                  icon: Icons.photo_library_outlined,
+                  title: 'Home images',
+                  isSelected: selectedMenu == 'Home images',
+                  onTap: () => _handleMenuTap(context, 'Home images'),
+                ),
+                const SizedBox(height: 4),
+                DrawerMenuItemWidget(
                   icon: Icons.mail_outline,
                   title: 'Newsletter',
                   isSelected: selectedMenu == 'Newsletter',
                   onTap: () => _handleMenuTap(context, 'Newsletter'),
                 ),
+                // Browser only: in the Android app you are already running it.
+                if (kIsWeb) ...[
+                  const SizedBox(height: 4),
+                  DownloadAppItem(
+                    builder: (title, onTap) => DrawerMenuItemWidget(
+                      icon: Icons.android,
+                      title: title,
+                      isSelected: false,
+                      onTap: onTap,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
