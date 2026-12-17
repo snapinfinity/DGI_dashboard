@@ -39,6 +39,14 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Pictures the dashboard sets for sections of the home page. The website
+    // reads these unauthenticated, so they must be public like the rest of
+    // the published content.
+    match /home_sections/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /works/{id} {
       allow read: if true;
       allow write: if isAdmin();

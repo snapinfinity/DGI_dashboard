@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dgi_dashboard/screens/home_images/home_images_screen.dart';
 import 'package:dgi_dashboard/screens/work/work_screen.dart';
 import 'package:dgi_dashboard/screens/clientele/clientele_screen.dart';
 import 'package:dgi_dashboard/screens/enquiries/enquiries_screen.dart';
@@ -28,6 +29,8 @@ class DashboardContentWidget extends StatelessWidget {
         return const ServicesScreen(key: ValueKey('services-screen'));
       case 'Hero video':
         return const HeroVideosScreen(key: ValueKey('hero-videos-screen'));
+      case 'Home images':
+        return const HomeImagesScreen(key: ValueKey('home-images-screen'));
       case 'Newsletter':
         return const NewsletterScreen(key: ValueKey('newsletter-screen'));
       default:
