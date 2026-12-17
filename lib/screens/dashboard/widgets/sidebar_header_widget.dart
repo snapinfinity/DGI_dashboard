@@ -21,37 +21,13 @@ class SidebarHeaderWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppTheme.primaryBurgundy.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.dashboard_customize,
-              color: AppTheme.primaryBurgundy,
-              size: 28,
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'decograph',
-            style: TextStyle(
-              color: AppTheme.white,
-              fontSize: 24,
-              fontWeight: FontWeight.w300,
-              letterSpacing: 1.2,
-            ),
-          ),
-          const SizedBox(height: 2),
-          const Text(
-            'interiors',
-            style: TextStyle(
-              color: AppTheme.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w300,
-              letterSpacing: 2.0,
-            ),
+          // The real logo, as the mobile drawer already uses. This used to be
+          // a generic icon with the name set as text beside it.
+          Image.asset(
+            'assets/images/logo.png',
+            height: 44,
+            fit: BoxFit.contain,
+            alignment: Alignment.centerLeft,
           ),
         ],
       ),
