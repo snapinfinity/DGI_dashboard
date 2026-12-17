@@ -8,6 +8,13 @@ enum ProcessSlot { design, build }
 extension ProcessSlotLabel on ProcessSlot {
   String get field => this == ProcessSlot.design ? 'designUrl' : 'buildUrl';
   String get label => this == ProcessSlot.design ? 'Design' : 'Build';
+
+  /// A downscaled copy of the picture the website ships with, so this screen
+  /// shows what is on the home page rather than a placeholder. Bundled, not
+  /// fetched from the website: the site serves no CORS headers, so CanvasKit
+  /// cannot decode its images. Must match the fallbacks in the website's
+  /// src/lib/home.js.
+  String get builtInAsset => 'assets/images/builtin/$name.webp';
 }
 
 /// The two side-by-side photos in the website's "Design / Build" section.

@@ -75,6 +75,8 @@ flutter:
     # unreferenced and added ~16 MB to every build when the whole
     # directory was listed here.
     - assets/images/logo.png
+    # Previews of the pictures the website falls back on.
+    - assets/images/builtin/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

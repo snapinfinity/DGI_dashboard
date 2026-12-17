@@ -82,18 +82,30 @@ class _HomeImagesScreenState extends State<HomeImagesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Home images', style: Theme.of(context).textTheme.displaySmall),
-          const SizedBox(height: 8),
+          // Not the theme's text styles: those are coloured darkText for a
+          // light background, and this content area is near-black.
           const Text(
+            'Home images',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.white,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
             'The two pictures side by side in the Design / Build section of '
             'the website home page.',
-            style: TextStyle(color: AppTheme.greyText),
+            style: TextStyle(color: AppTheme.white.withValues(alpha: 0.6)),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Recommended: landscape, at least 1600 px wide. Each panel is tall '
             'and narrow on phones, so keep the subject near the middle.',
-            style: TextStyle(color: AppTheme.greyText, fontSize: 12),
+            style: TextStyle(
+              color: AppTheme.white.withValues(alpha: 0.45),
+              fontSize: 12,
+            ),
           ),
           const SizedBox(height: 24),
           StreamBuilder<ProcessImages>(
@@ -189,7 +201,7 @@ class _SlotCard extends StatelessWidget {
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => const _Missing(),
                       )
-                    : const _BuiltIn(),
+                    : Image.asset(slot.builtInAsset, fit: BoxFit.cover),
               ),
             ),
             const SizedBox(height: 12),
@@ -222,21 +234,6 @@ class _SlotCard extends StatelessWidget {
   }
 }
 
-class _BuiltIn extends StatelessWidget {
-  const _BuiltIn();
-
-  @override
-  Widget build(BuildContext context) => Container(
-        color: const Color(0xFF2A2A2A),
-        alignment: Alignment.center,
-        child: const Text(
-          'Using the picture the website ships with',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: AppTheme.greyText, fontSize: 12),
-        ),
-      );
-}
-
 class _Missing extends StatelessWidget {
   const _Missing();
 
@@ -244,9 +241,12 @@ class _Missing extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         color: const Color(0xFF2A2A2A),
         alignment: Alignment.center,
-        child: const Text(
+        child: Text(
           'Could not load this picture',
-          style: TextStyle(color: AppTheme.greyText, fontSize: 12),
+          style: TextStyle(
+            color: AppTheme.white.withValues(alpha: 0.6),
+            fontSize: 12,
+          ),
         ),
       );
 }
