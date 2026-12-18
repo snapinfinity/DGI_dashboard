@@ -76,7 +76,7 @@ class MyApp extends StatelessWidget {
     final isLoggedIn = UserStorageService.isLoggedIn();
 
     return MaterialApp(
-      title: 'DGI',
+      title: 'Decograph Interiors Dashboard',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.theme,
       initialRoute: isLoggedIn ? '/dashboard' : '/',
