@@ -52,7 +52,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '90089629822',
     projectId: 'dginteriors-a4435',
     authDomain: 'dginteriors-a4435.firebaseapp.com',
-    storageBucket: 'dginteriors-a4435.appspot.com',
+    storageBucket: 'dginteriors-a4435.firebasestorage.app',
     measurementId: 'G-GF7MMFN950',
   );
 
@@ -61,7 +61,7 @@ class DefaultFirebaseOptions {
     appId: '1:90089629822:android:9b8700b4bc9c149ddd502f',
     messagingSenderId: '90089629822',
     projectId: 'dginteriors-a4435',
-    storageBucket: 'dginteriors-a4435.appspot.com',
+    storageBucket: 'dginteriors-a4435.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
@@ -69,7 +69,7 @@ class DefaultFirebaseOptions {
     appId: '1:90089629822:ios:90a655616e0a31acdd502f',
     messagingSenderId: '90089629822',
     projectId: 'dginteriors-a4435',
-    storageBucket: 'dginteriors-a4435.appspot.com',
+    storageBucket: 'dginteriors-a4435.firebasestorage.app',
     iosBundleId: 'com.snapinfinity.dgidashboard',
   );
 }
