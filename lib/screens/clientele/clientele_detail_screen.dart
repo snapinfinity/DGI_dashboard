@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
-import 'dart:io';
 import 'package:dgi_dashboard/core/theme/app_theme.dart';
 import 'package:dgi_dashboard/models/client_model.dart';
 import 'package:dgi_dashboard/services/clientele_service.dart';
@@ -17,7 +16,7 @@ class ClienteleDetailScreen extends StatefulWidget {
 
 class _ClienteleDetailScreenState extends State<ClienteleDetailScreen> {
   late TextEditingController nameController;
-  File? _selectedImage;
+  Uint8List? _selectedImage;
   bool _isLoading = false;
   final ClienteleService _clienteleService = ClienteleService();
   final ImagePicker _imagePicker = ImagePicker();
@@ -39,8 +38,9 @@ class _ClienteleDetailScreenState extends State<ClienteleDetailScreen> {
       source: ImageSource.gallery,
     );
     if (pickedFile != null) {
+      final bytes = await pickedFile.readAsBytes();
       setState(() {
-        _selectedImage = File(pickedFile.path);
+        _selectedImage = bytes;
       });
     }
   }
@@ -189,7 +189,7 @@ class _ClienteleDetailScreenState extends State<ClienteleDetailScreen> {
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(12),
-                            child: Image.file(
+                            child: Image.memory(
                               _selectedImage!,
                               fit: BoxFit.contain,
                             ),

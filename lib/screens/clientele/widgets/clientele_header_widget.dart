@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:dgi_dashboard/core/theme/app_theme.dart';
-import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dgi_dashboard/services/clientele_service.dart';
 
@@ -12,7 +12,7 @@ class ClienteleHeaderWidget extends StatefulWidget {
 }
 
 class _ClienteleHeaderWidgetState extends State<ClienteleHeaderWidget> {
-  File? selectedLogo;
+  Uint8List? selectedLogo;
   final ImagePicker imagePicker = ImagePicker();
   final ClienteleService clienteleService = ClienteleService();
   final TextEditingController _nameController = TextEditingController();
@@ -28,8 +28,9 @@ class _ClienteleHeaderWidgetState extends State<ClienteleHeaderWidget> {
       source: ImageSource.gallery,
     );
     if (pickedFile != null) {
+      final bytes = await pickedFile.readAsBytes();
       setState(() {
-        selectedLogo = File(pickedFile.path);
+        selectedLogo = bytes;
       });
     }
   }
@@ -219,7 +220,7 @@ class _ClienteleHeaderWidgetState extends State<ClienteleHeaderWidget> {
                                     )
                                   : ClipRRect(
                                       borderRadius: BorderRadius.circular(8),
-                                      child: Image.file(
+                                      child: Image.memory(
                                         selectedLogo!,
                                         fit: BoxFit.contain,
                                       ),

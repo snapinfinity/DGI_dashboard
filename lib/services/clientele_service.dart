@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -22,22 +21,23 @@ class ClienteleService {
         );
   }
 
-  Future<String> _uploadLogo(File file, String companyName) async {
+  /// Takes bytes so it works on web too: putFile() needs a dart:io File.
+  Future<String> _uploadLogo(Uint8List bytes, String companyName) async {
     final fileName =
         '${DateTime.now().millisecondsSinceEpoch}_${companyName.replaceAll(' ', '_')}.jpg';
     final ref = _storage.ref().child('clientele/logos/$fileName');
-    final uploadTask = ref.putFile(
-      file,
+    final uploadTask = ref.putData(
+      bytes,
       SettableMetadata(contentType: 'image/jpeg'),
     );
     final snapshot = await uploadTask;
     return snapshot.ref.getDownloadURL();
   }
 
-  Future<String> uploadLogo(File file, String fileName) async {
+  Future<String> uploadLogo(Uint8List bytes, String fileName) async {
     final ref = _storage.ref().child('clientele/logos/$fileName');
-    final uploadTask = ref.putFile(
-      file,
+    final uploadTask = ref.putData(
+      bytes,
       SettableMetadata(contentType: 'image/jpeg'),
     );
     final snapshot = await uploadTask;
@@ -57,7 +57,7 @@ class ClienteleService {
     required String companyName,
     required String phone,
     required String details,
-    File? logoFile,
+    Uint8List? logoFile,
   }) async {
     String? logoUrl;
     if (logoFile != null) {

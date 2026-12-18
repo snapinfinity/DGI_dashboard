@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dgi_dashboard/core/theme/app_theme.dart';
@@ -31,8 +31,10 @@ class _WorkProjectFormScreenState extends State<WorkProjectFormScreen> {
   late final List<TextEditingController> sectionHeadingControllers = [];
   late final List<TextEditingController> sectionDescriptionControllers = [];
 
-  File? _selectedImage;
-  List<File> _galleryImages = [];
+  // Bytes, not File: a browser has no dart:io File, and holding the bytes
+  // lets the preview be a plain Image.memory with no re-read per rebuild.
+  Uint8List? _selectedImage;
+  List<Uint8List> _galleryImages = [];
   List<String> _existingGalleryUrls = [];
   List<Map<String, String>> _sections = [];
   final ImagePicker _imagePicker = ImagePicker();
@@ -214,8 +216,9 @@ class _WorkProjectFormScreenState extends State<WorkProjectFormScreen> {
       source: ImageSource.gallery,
     );
     if (pickedFile != null) {
+      final bytes = await pickedFile.readAsBytes();
       setState(() {
-        _selectedImage = File(pickedFile.path);
+        _selectedImage = bytes;
         imageController.text = pickedFile.name;
       });
     }
@@ -231,8 +234,12 @@ class _WorkProjectFormScreenState extends State<WorkProjectFormScreen> {
   Future<void> _pickGalleryImages() async {
     final List<XFile> pickedFiles = await _imagePicker.pickMultiImage();
     if (pickedFiles.isNotEmpty) {
+      final picked = <Uint8List>[];
+      for (final f in pickedFiles) {
+        picked.add(await f.readAsBytes());
+      }
       setState(() {
-        _galleryImages.addAll(pickedFiles.map((file) => File(file.path)));
+        _galleryImages.addAll(picked);
       });
     }
   }
@@ -1025,7 +1032,7 @@ class _TextField extends StatelessWidget {
 }
 
 class _ImageUploadWidget extends StatelessWidget {
-  final File? selectedImage;
+  final Uint8List? selectedImage;
   final VoidCallback onTap;
   final VoidCallback onRemove;
   final String fileName;
@@ -1062,7 +1069,7 @@ class _ImageUploadWidget extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(8),
                       child: selectedImage != null
-                          ? Image.file(
+                          ? Image.memory(
                               selectedImage!,
                               height: 200,
                               width: double.infinity,
@@ -1243,7 +1250,7 @@ class _ImageUploadWidget extends StatelessWidget {
 }
 
 class _GalleryUploadWidget extends StatelessWidget {
-  final List<File> galleryImages;
+  final List<Uint8List> galleryImages;
   final List<String> existingGalleryUrls;
   final VoidCallback onAddImages;
   final Function(int index, {bool isExisting}) onRemoveImage;
@@ -1353,7 +1360,7 @@ class _GalleryUploadWidget extends StatelessWidget {
 }
 
 class _GalleryImageItem extends StatelessWidget {
-  final File? imageFile;
+  final Uint8List? imageFile;
   final String? imageUrl;
   final VoidCallback onRemove;
 
@@ -1380,7 +1387,7 @@ class _GalleryImageItem extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(6),
             child: imageFile != null
-                ? Image.file(
+                ? Image.memory(
                     imageFile!,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) => const Icon(

@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:dgi_dashboard/models/project_model.dart';
@@ -116,14 +116,16 @@ class ProjectService {
     await _firestore.collection(_collection).doc(id).delete();
   }
 
-  /// Upload cover image
-  Future<String> uploadCoverImage(File file, String projectTitle) async {
+  /// Upload cover image. Takes bytes so it works on web as well as
+  /// desktop and mobile: putFile() needs a dart:io File and throws in a
+  /// browser.
+  Future<String> uploadCoverImage(Uint8List bytes, String projectTitle) async {
     final fileName =
         '${DateTime.now().millisecondsSinceEpoch}_${projectTitle.replaceAll(' ', '_')}_cover.jpg';
     final ref = _storage.ref().child('projects/covers/$fileName');
 
-    final uploadTask = ref.putFile(
-      file,
+    final uploadTask = ref.putData(
+      bytes,
       SettableMetadata(contentType: 'image/jpeg'),
     );
 
@@ -133,7 +135,7 @@ class ProjectService {
 
   /// Upload gallery image
   Future<String> uploadGalleryImage(
-    File file,
+    Uint8List bytes,
     String projectTitle,
     int index,
   ) async {
@@ -141,8 +143,8 @@ class ProjectService {
         '${DateTime.now().millisecondsSinceEpoch}_${projectTitle.replaceAll(' ', '_')}_gallery_$index.jpg';
     final ref = _storage.ref().child('projects/gallery/$fileName');
 
-    final uploadTask = ref.putFile(
-      file,
+    final uploadTask = ref.putData(
+      bytes,
       SettableMetadata(contentType: 'image/jpeg'),
     );
 
@@ -152,7 +154,7 @@ class ProjectService {
 
   /// Upload multiple gallery images
   Future<List<GalleryImage>> uploadGalleryImages(
-    List<File> files,
+    List<Uint8List> files,
     String projectTitle,
   ) async {
     final List<GalleryImage> galleryImages = [];
