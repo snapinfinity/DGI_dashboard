@@ -43,10 +43,14 @@ class _HomeImagesScreenState extends State<HomeImagesScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF1A1A1A),
-        title: Text('Reset the ${slot.label} picture?'),
-        content: const Text(
+        title: Text(
+          'Reset the ${slot.label} picture?',
+          style: const TextStyle(color: AppTheme.white),
+        ),
+        content: Text(
           'The website goes back to the picture it ships with. The uploaded '
           'one is deleted and cannot be brought back.',
+          style: TextStyle(color: AppTheme.white.withOpacity(0.7)),
         ),
         actions: [
           TextButton(
