@@ -15,6 +15,14 @@ class EnquiriesListWidget extends StatefulWidget {
 }
 
 class EnquiriesListWidgetState extends State<EnquiriesListWidget> {
+  // Built once: getEnquiries() returns a new stream each call, so creating it
+  // in build() made StreamBuilder resubscribe on every rebuild and risk
+  // missing the emission that removes a deleted enquiry. The Resolved /
+  // Unresolved split is applied to the data below, not by the query, so one
+  // stream serves both tabs.
+  final EnquiryService service = EnquiryService();
+  late final Stream<List<EnquiryModel>> _enquiries = service.getEnquiries();
+
   Future<bool?> _showDeleteConfirmation(
     BuildContext context,
     String name,
@@ -146,10 +154,8 @@ class EnquiriesListWidgetState extends State<EnquiriesListWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final service = EnquiryService();
-
     return StreamBuilder<List<EnquiryModel>>(
-      stream: service.getEnquiries(),
+      stream: _enquiries,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Padding(
