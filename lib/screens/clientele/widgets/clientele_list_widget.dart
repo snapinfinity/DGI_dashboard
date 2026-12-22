@@ -6,8 +6,19 @@ import 'package:dgi_dashboard/screens/clientele/clientele_detail_screen.dart';
 import 'package:dgi_dashboard/services/clientele_service.dart';
 import 'package:dgi_dashboard/utils/storage_url_fixer.dart';
 
-class ClienteleListWidget extends StatelessWidget {
+class ClienteleListWidget extends StatefulWidget {
   const ClienteleListWidget({super.key});
+
+  @override
+  State<ClienteleListWidget> createState() => _ClienteleListWidgetState();
+}
+
+class _ClienteleListWidgetState extends State<ClienteleListWidget> {
+  // Built once: getClients() hands back a new stream each call, so creating
+  // it in build() made StreamBuilder resubscribe on every rebuild and risk
+  // missing the emission that removes a deleted client.
+  final ClienteleService service = ClienteleService();
+  late final Stream<List<ClientModel>> _clients = service.getClients();
 
   Widget _logoTile(
     String? logoPath,
@@ -19,58 +30,93 @@ class ClienteleListWidget extends StatelessWidget {
     final hasLogo = logoPath != null && logoPath.isNotEmpty;
     final isNetwork = hasLogo && logoPath.startsWith('http');
 
-    return GestureDetector(
-      onLongPress: onDelete,
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => ClienteleDetailScreen(client: client),
-          ),
-        );
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.all(12),
-        child: hasLogo
-            ? (isNetwork
-                  ? CorsFixedImage(
-                      imageUrl: logoPath,
-                      fit: BoxFit.contain,
-                      placeholder: const SizedBox(
-                        height: 48,
-                        width: 48,
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            color: Color(0xFFED3538), // burgundy
-                            strokeWidth: 2.5,
-                          ),
-                        ),
-                      ),
-                    )
-                  : Image.asset(logoPath, fit: BoxFit.contain))
-            : Center(
-                child: Icon(Icons.business, size: 32, color: Colors.grey[400]),
+    return Stack(
+      children: [
+        GestureDetector(
+          // Long-press is kept for touch, but it is not discoverable and a mouse
+          // has no obvious way to reach it, so the menu below is the real route.
+          onLongPress: onDelete,
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ClienteleDetailScreen(client: client),
               ),
-      ),
+            );
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.all(12),
+            child: hasLogo
+                ? (isNetwork
+                      ? CorsFixedImage(
+                          imageUrl: logoPath,
+                          fit: BoxFit.contain,
+                          placeholder: const SizedBox(
+                            height: 48,
+                            width: 48,
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                color: Color(0xFFED3538), // burgundy
+                                strokeWidth: 2.5,
+                              ),
+                            ),
+                          ),
+                        )
+                      : Image.asset(logoPath, fit: BoxFit.contain))
+                : Center(
+                    child: Icon(
+                      Icons.business,
+                      size: 32,
+                      color: Colors.grey[400],
+                    ),
+                  ),
+          ),
+        ),
+        Positioned(
+          top: 0,
+          right: 0,
+          child: PopupMenuButton<String>(
+            tooltip: 'Client options',
+            padding: EdgeInsets.zero,
+            iconSize: 18,
+            splashRadius: 18,
+            icon: Icon(Icons.more_vert, size: 18, color: Colors.grey[600]),
+            onSelected: (value) {
+              if (value == 'delete') onDelete();
+            },
+            itemBuilder: (_) => [
+              const PopupMenuItem<String>(
+                value: 'delete',
+                height: 40,
+                child: Row(
+                  children: [
+                    Icon(Icons.delete_outline, size: 18, color: Colors.red),
+                    SizedBox(width: 8),
+                    Text('Delete', style: TextStyle(color: Colors.red)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final service = ClienteleService();
-
     return StreamBuilder<List<ClientModel>>(
-      stream: service.getClients(),
+      stream: _clients,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Padding(

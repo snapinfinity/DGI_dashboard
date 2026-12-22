@@ -29,15 +29,26 @@ extension ProjectModelToMap on ProjectModel {
   }
 }
 
-class WorkGridWidget extends StatelessWidget {
+class WorkGridWidget extends StatefulWidget {
   const WorkGridWidget({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final projectService = ProjectService();
+  State<WorkGridWidget> createState() => _WorkGridWidgetState();
+}
 
+class _WorkGridWidgetState extends State<WorkGridWidget> {
+  // Built once. getProjects() returns a new stream object every call, so
+  // creating it inside build() made StreamBuilder drop its subscription and
+  // resubscribe on each rebuild, which is how a deleted project could stay
+  // on screen: the emission removing it arrived while nothing was listening.
+  final ProjectService projectService = ProjectService();
+  late final Stream<List<ProjectModel>> _projects = projectService
+      .getProjects();
+
+  @override
+  Widget build(BuildContext context) {
     return StreamBuilder<List<ProjectModel>>(
-      stream: projectService.getProjects(),
+      stream: _projects,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
@@ -108,6 +119,7 @@ class WorkGridWidget extends StatelessWidget {
             itemBuilder: (context, index) {
               final project = projects[index];
               return WorkProjectCardWidget(
+                key: ValueKey(project.id),
                 project: project,
                 onTap: () {
                   Navigator.of(context).push(
@@ -146,6 +158,7 @@ class WorkGridWidget extends StatelessWidget {
           itemBuilder: (context, index) {
             final project = projects[index];
             return WorkProjectCardWidget(
+              key: ValueKey(project.id),
               project: project,
               onTap: () {
                 Navigator.of(context).push(
