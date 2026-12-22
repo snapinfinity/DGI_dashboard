@@ -14,6 +14,11 @@ class NewsletterScreen extends StatefulWidget {
 
 class _NewsletterScreenState extends State<NewsletterScreen> {
   final NewsletterService _newsletterService = NewsletterService();
+  // Built once: the service hands back a new stream object on every call, so
+  // building it in build() made StreamBuilder resubscribe on each rebuild and
+  // risk missing an emission that arrived in the gap.
+  late final Stream<List<NewsletterSubscriberModel>> _subscribers =
+      _newsletterService.getSubscribers();
 
   String _formatDate(DateTime dateTime) {
     return DateFormat('dd MMM yyyy, hh:mm a').format(dateTime);
@@ -178,7 +183,7 @@ class _NewsletterScreenState extends State<NewsletterScreen> {
           // List
           Expanded(
             child: StreamBuilder<List<NewsletterSubscriberModel>>(
-              stream: _newsletterService.getSubscribers(),
+              stream: _subscribers,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(

@@ -12,6 +12,10 @@ class HomeWorkCardListWidget extends StatefulWidget {
 
 class _HomeWorkCardListWidgetState extends State<HomeWorkCardListWidget> {
   late final ProjectService _service;
+  // Built once: the service hands back a new stream object on every call, so
+  // building it in build() made StreamBuilder resubscribe on each rebuild and
+  // risk missing an emission that arrived in the gap.
+  late final Stream<List<ProjectModel>> _projects = _service.getProjects();
 
   @override
   void initState() {
@@ -22,7 +26,7 @@ class _HomeWorkCardListWidgetState extends State<HomeWorkCardListWidget> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<ProjectModel>>(
-      stream: _service.getProjects(),
+      stream: _projects,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());

@@ -12,6 +12,10 @@ class HomeImagesScreen extends StatefulWidget {
 
 class _HomeImagesScreenState extends State<HomeImagesScreen> {
   final _service = HomeImagesService();
+  // Built once: the service hands back a new stream object on every call, so
+  // building it in build() made StreamBuilder resubscribe on each rebuild and
+  // risk missing an emission that arrived in the gap.
+  late final Stream<ProcessImages> _images = _service.watch();
   ProcessSlot? _busy;
 
   Future<void> _replace(ProcessSlot slot, String oldUrl) async {
@@ -109,7 +113,7 @@ class _HomeImagesScreenState extends State<HomeImagesScreen> {
           ),
           const SizedBox(height: 24),
           StreamBuilder<ProcessImages>(
-            stream: _service.watch(),
+            stream: _images,
             builder: (context, snapshot) {
               final images = snapshot.data ?? ProcessImages.empty;
               final wide = MediaQuery.sizeOf(context).width >= 900;

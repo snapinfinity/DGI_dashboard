@@ -8,20 +8,32 @@ import 'package:dgi_dashboard/services/app_release_service.dart';
 ///
 /// Renders nothing until an APK is published, so neither nav ever offers a
 /// build that does not exist.
-class DownloadAppItem extends StatelessWidget {
+class DownloadAppItem extends StatefulWidget {
   const DownloadAppItem({super.key, required this.builder});
 
   final Widget Function(String title, VoidCallback onTap) builder;
 
   @override
+  State<DownloadAppItem> createState() => _DownloadAppItemState();
+}
+
+class _DownloadAppItemState extends State<DownloadAppItem> {
+  // Built once: watch() hands back a new stream object on every call, so
+  // building it in build() made StreamBuilder resubscribe on each rebuild,
+  // which blanked the entry back to SizedBox.shrink until the first snapshot
+  // arrived again. Stateful only so the stream has somewhere to live.
+  final AppReleaseService _service = AppReleaseService();
+  late final Stream<AppRelease?> _release = _service.watch();
+
+  @override
   Widget build(BuildContext context) {
     return StreamBuilder<AppRelease?>(
-      stream: AppReleaseService().watch(),
+      stream: _release,
       builder: (context, snapshot) {
         final release = snapshot.data;
         if (release == null || !release.isUsable) return const SizedBox.shrink();
         final version = release.version.isEmpty ? '' : ' ${release.version}';
-        return builder(
+        return widget.builder(
           'Download app$version',
           () => _download(context, release.url),
         );

@@ -12,6 +12,11 @@ class ServicesScreen extends StatefulWidget {
 
 class _ServicesScreenState extends State<ServicesScreen> {
   final ServiceService _serviceService = ServiceService();
+  // Built once: the service hands back a new stream object on every call, so
+  // building it in build() made StreamBuilder resubscribe on each rebuild and
+  // risk missing an emission that arrived in the gap.
+  late final Stream<List<ServiceModel>> _services =
+      _serviceService.getServices();
   final _formKey = GlobalKey<FormState>();
   final _headingController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -258,7 +263,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             const SizedBox(height: 24),
             Expanded(
               child: StreamBuilder<List<ServiceModel>>(
-                stream: _serviceService.getServices(),
+                stream: _services,
                 builder: (context, snapshot) {
                   if (snapshot.hasError) {
                     return Center(
